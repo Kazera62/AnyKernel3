@@ -36,8 +36,54 @@ PATCH_VBMETA_FLAG=auto;
 # import functions/variables and setup patching - see for reference (DO NOT REMOVE)
 . tools/ak3-core.sh;
 
+# Kernel variant selection.
+# The ZIP may carry Image.gz-dtb.noroot and Image.gz-dtb.root. With both present,
+# Vol+ selects Non-root, Vol- selects Root, and no key press selects Root.
+choose_variant() {
+  local timeout_s=15 elapsed=0 ev
+  command -v getevent >/dev/null 2>&1 || { ui_print "No key input available, using Root."; return 2; };
+  ui_print " ";
+  ui_print "Select kernel variant:";
+  ui_print "  Vol +  : Non-root";
+  ui_print "  Vol -  : Root (BakaSU + SUSFS)";
+  ui_print "  No key in ${timeout_s}s : Root";
+  ui_print " ";
+  while [ $elapsed -lt $timeout_s ]; do
+    ev=$(timeout 1 getevent -qlc 1 2>/dev/null);
+    case "$ev" in
+      *KEY_VOLUMEUP*) return 1;;
+      *KEY_VOLUMEDOWN*) return 2;;
+    esac;
+    elapsed=$((elapsed + 1));
+  done;
+  return 2;
+}
+
+select_kernel() {
+  local noroot=$AKHOME/Image.gz-dtb.noroot root=$AKHOME/Image.gz-dtb.root choice;
+  if [ -f "$noroot" ] && [ -f "$root" ]; then
+    choose_variant;
+    choice=$?;
+    if [ $choice -eq 1 ]; then
+      ui_print "Selected: Non-root";
+      mv -f "$noroot" $AKHOME/Image.gz-dtb;
+      rm -f "$root";
+    else
+      ui_print "Selected: Root (BakaSU + SUSFS)";
+      mv -f "$root" $AKHOME/Image.gz-dtb;
+      rm -f "$noroot";
+    fi;
+  elif [ -f "$root" ]; then
+    mv -f "$root" $AKHOME/Image.gz-dtb;
+  elif [ -f "$noroot" ]; then
+    mv -f "$noroot" $AKHOME/Image.gz-dtb;
+  fi;
+}
+
 # Boot image install.
 # No device-specific ramdisk edits are applied.
+select_kernel;
+
 dump_boot;
 write_boot;
 ## end boot install
