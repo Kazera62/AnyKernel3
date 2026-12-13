@@ -40,7 +40,7 @@ PATCH_VBMETA_FLAG=auto;
 # The ZIP may carry Image.gz-dtb.nonroot and Image.gz-dtb.root. With both present,
 # the installer waits for a volume key: Vol+ selects Non-root, Vol- selects Root.
 choose_variant() {
-  local ev
+  local ev fails=0;
   command -v getevent >/dev/null 2>&1 || { ui_print "No key input available, using Root."; return 2; };
   ui_print " ";
   ui_print "Select kernel variant:";
@@ -48,12 +48,17 @@ choose_variant() {
   ui_print "  Vol -  : Root (BakaSU + SUSFS)";
   ui_print " ";
   while true; do
-    ev=$(getevent -qlc 1 2>/dev/null);
+    if ev=$(getevent -qlc 1 2>/dev/null); then
+      fails=0;
+    else
+      fails=$((fails + 1));
+      [ $fails -ge 3 ] && { ui_print "Key input failed, using Root."; return 2; };
+      sleep 1;
+    fi;
     case "$ev" in
       *KEY_VOLUMEUP*) return 1;;
       *KEY_VOLUMEDOWN*) return 2;;
     esac;
-    sleep 0.1;
   done;
 }
 
