@@ -37,7 +37,7 @@ PATCH_VBMETA_FLAG=auto;
 . tools/ak3-core.sh;
 
 # Kernel variant selection.
-# The ZIP may carry Image.gz-dtb.noroot and Image.gz-dtb.root. With both present,
+# The ZIP may carry Image.gz-dtb.nonroot and Image.gz-dtb.root. With both present,
 # Vol+ selects Non-root, Vol- selects Root, and no key press selects Root.
 choose_variant() {
   local timeout_s=15 elapsed=0 ev
@@ -60,23 +60,23 @@ choose_variant() {
 }
 
 select_kernel() {
-  local noroot=$AKHOME/Image.gz-dtb.noroot root=$AKHOME/Image.gz-dtb.root choice;
-  if [ -f "$noroot" ] && [ -f "$root" ]; then
+  local nonroot=$AKHOME/Image.gz-dtb.nonroot root=$AKHOME/Image.gz-dtb.root choice;
+  if [ -f "$nonroot" ] && [ -f "$root" ]; then
     choose_variant;
     choice=$?;
     if [ $choice -eq 1 ]; then
       ui_print "Selected: Non-root";
-      mv -f "$noroot" $AKHOME/Image.gz-dtb;
+      mv -f "$nonroot" $AKHOME/Image.gz-dtb;
       rm -f "$root";
     else
       ui_print "Selected: Root (BakaSU + SUSFS)";
       mv -f "$root" $AKHOME/Image.gz-dtb;
-      rm -f "$noroot";
+      rm -f "$nonroot";
     fi;
   elif [ -f "$root" ]; then
     mv -f "$root" $AKHOME/Image.gz-dtb;
-  elif [ -f "$noroot" ]; then
-    mv -f "$noroot" $AKHOME/Image.gz-dtb;
+  elif [ -f "$nonroot" ]; then
+    mv -f "$nonroot" $AKHOME/Image.gz-dtb;
   fi;
 }
 
