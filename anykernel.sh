@@ -50,7 +50,7 @@ choose_variant() {
   ui_print " ";
   ui_print "Select kernel variant:";
   ui_print "  Vol +  : Non-root";
-  ui_print "  Vol -  : Root (BakaSU + SUSFS)";
+  ui_print "  Vol -  : Root";
   ui_print " ";
   while true; do
     if ev=$(getevent -qlc 1 2>/dev/null); then
@@ -77,7 +77,7 @@ select_kernel() {
       mv -f "$nonroot" $AKHOME/Image.gz-dtb;
       rm -f "$root";
     else
-      ui_print "Selected: Root (BakaSU + SUSFS)";
+      ui_print "Selected: Root";
       mv -f "$root" $AKHOME/Image.gz-dtb;
       rm -f "$nonroot";
     fi;
