@@ -14,6 +14,11 @@ device.name1=sdm450
 device.name2=m11q
 device.name3=m11
 device.name4=a11q
+device.name5=m11nsxx
+device.name6=m11ltn
+device.name7=m11ins
+device.name8=m11tn
+device.name9=m11ns
 supported.versions=
 supported.patchlevels=
 supported.vendorpatchlevels=
@@ -28,7 +33,7 @@ set_perm_recursive 0 0 750 750 $RAMDISK/init* $RAMDISK/sbin;
 } # end attributes
 
 # Samsung Galaxy M11 / A11 use a non-A/B boot partition.
-BLOCK=boot;
+BLOCK=/dev/block/bootdevice/by-name/boot;
 IS_SLOT_DEVICE=0;
 RAMDISK_COMPRESSION=auto;
 PATCH_VBMETA_FLAG=auto;
