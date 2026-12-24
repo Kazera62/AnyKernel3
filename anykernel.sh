@@ -42,7 +42,7 @@ PATCH_VBMETA_FLAG=auto;
 . tools/ak3-core.sh;
 
 # Kernel variant selection.
-# The ZIP may carry Image.gz-dtb.nonroot and Image.gz-dtb.root. With both present,
+# The ZIP may carry Image.gz.nonroot and Image.gz.root. With both present,
 # the installer waits for a volume key: Vol+ selects Non-root, Vol- selects Root.
 choose_variant() {
   local ev fails=0;
@@ -68,23 +68,23 @@ choose_variant() {
 }
 
 select_kernel() {
-  local nonroot=$AKHOME/Image.gz-dtb.nonroot root=$AKHOME/Image.gz-dtb.root choice;
+  local nonroot=$AKHOME/Image.gz.nonroot root=$AKHOME/Image.gz.root choice;
   if [ -f "$nonroot" ] && [ -f "$root" ]; then
     choose_variant;
     choice=$?;
     if [ $choice -eq 1 ]; then
       ui_print "Selected: Non-root";
-      mv -f "$nonroot" $AKHOME/Image.gz-dtb;
+      mv -f "$nonroot" $AKHOME/Image.gz;
       rm -f "$root";
     else
       ui_print "Selected: Root";
-      mv -f "$root" $AKHOME/Image.gz-dtb;
+      mv -f "$root" $AKHOME/Image.gz;
       rm -f "$nonroot";
     fi;
   elif [ -f "$root" ]; then
-    mv -f "$root" $AKHOME/Image.gz-dtb;
+    mv -f "$root" $AKHOME/Image.gz;
   elif [ -f "$nonroot" ]; then
-    mv -f "$nonroot" $AKHOME/Image.gz-dtb;
+    mv -f "$nonroot" $AKHOME/Image.gz;
   fi;
 }
 
@@ -93,5 +93,9 @@ select_kernel() {
 select_kernel;
 
 dump_boot;
+
+# The ZIP ships its own dtb, so drop the one appended to the installed kernel.
+[ -f $AKHOME/dtb ] && rm -f $SPLITIMG/kernel_dtb;
+
 write_boot;
 ## end boot install
